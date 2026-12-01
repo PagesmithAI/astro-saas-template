@@ -1,0 +1,57 @@
+---
+import { pricing } from '@/data/home';
+---
+
+<section id="pricing" class="border-t border-[var(--border)] py-24 md:py-36">
+  <div class="wrap">
+    <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+      <h2 data-animate="blur" class="text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.06] lg:col-span-7">{pricing.title}</h2>
+      <p class="max-w-[32rem] text-[17px] leading-relaxed text-[var(--text-muted)] lg:col-span-5">{pricing.text}</p>
+    </div>
+
+    <div data-animate="group" class="mt-14 grid overflow-hidden rounded-xl border border-[var(--border)] md:mt-16 lg:grid-cols-3">
+      {pricing.plans.map(({ name, text, price, unit, badge, features, cta }, i) => (
+        <div
+          data-step
+          style={`--at: ${i * 130}ms`}
+          class:list={[
+            'flex flex-col p-6 md:p-8',
+            i > 0 && 'border-t border-[var(--border)] lg:border-t-0 lg:border-l',
+            badge && 'bg-[var(--surface)]',
+          ]}
+        >
+          <h3 class="flex items-center justify-between text-[17px] font-medium tracking-[-0.01em]">
+            {name} {badge && <span class="pill pill-ready">{badge}</span>}
+          </h3>
+          <p class="mt-1 text-[15px] text-[var(--text-muted)]">{text}</p>
+          <p class="mt-8 flex items-baseline gap-2">
+            <span class="text-[40px] font-medium leading-none tracking-[-0.04em]">{price}</span>
+            <span class="text-[14px] text-[var(--text-muted)]">{unit}</span>
+          </p>
+          <ul class="mt-8 mb-10 space-y-3 text-[15px] text-[var(--text-muted)]">
+            {features.map((feature, j) => <li data-step="left" style={`--at: ${350 + i * 130 + j * 90}ms`} class="plan-item">{feature}</li>)}
+          </ul>
+          <a href={cta.href} class:list={['btn mt-auto w-full', badge ? 'btn-primary' : 'btn-ghost']}>{cta.label}</a>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .plan-item {
+    position: relative;
+    padding-left: 22px;
+  }
+  .plan-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 10px;
+    height: 6px;
+    border-left: 1.5px solid var(--primary);
+    border-bottom: 1.5px solid var(--primary);
+    transform: rotate(-45deg);
+  }
+</style>

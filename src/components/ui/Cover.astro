@@ -1,0 +1,28 @@
+---
+// A drawn cover for posts without an image. The same seed always gives the same pattern.
+interface Props {
+  seed: string;
+  class?: string;
+}
+
+const { seed, class: className } = Astro.props;
+
+let state = [...seed].reduce((hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0, 2166136261);
+const random = () => {
+  state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+  return state / 2 ** 32;
+};
+
+const bars = Array.from({ length: 48 }, (_, i) => {
+  const wave = Math.sin(i / 7 + seed.length) * 60;
+  return { x: 40 + i * 23.5, height: Math.round(130 + wave + random() * 110), lit: random() > 0.86 };
+});
+---
+
+<svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" class:list={['block w-full', className]} aria-hidden="true">
+  <rect width="1200" height="600" fill="var(--surface)" />
+  {[150, 300, 450].map((y) => <line x1="0" y1={y} x2="1200" y2={y} stroke="rgba(255,255,255,0.06)" />)}
+  {bars.map(({ x, height, lit }) => (
+    <rect x={x} y={300 - height / 2} width="10" height={height} rx="5" fill={lit ? 'var(--primary)' : 'rgba(255,255,255,0.13)'} />
+  ))}
+</svg>

@@ -1,0 +1,31 @@
+---
+title: 'Choosing a latency budget you can keep'
+description: 'Why we measure the slowest requests in each region, and how we divide the time between them.'
+pubDate: 2026-10-07
+author: 'Leila Nakamura'
+category: 'Performance'
+tags: ['latency', 'observability']
+---
+
+An average hides the people who wait the longest. If 99 requests take 20 ms and one takes 2 seconds, the average is about 40 ms and one person in a hundred has a bad day.
+
+## Measure percentiles per region
+
+We set budgets on the 95th and 99th percentile, and we set them for each region. A global percentile is dominated by the busiest region, so a problem in a small one never shows up in it.
+
+## Start from the network
+
+Some of the time is gone before your code runs. A new HTTPS connection needs a round trip for TCP and another for TLS 1.3, so distance counts several times over. Moving the endpoint closer shortens all of them.
+
+## Divide what is left
+
+Write down how much each part of a request may use, then alert on the part as well as the total.
+
+| Part             | Budget |
+| ---------------- | ------ |
+| Routing and auth | 5 ms   |
+| Database         | 20 ms  |
+| External calls   | 20 ms  |
+| Everything else  | 5 ms   |
+
+A budget for each span turns "the API is slow" into "the database used 18 ms more than planned", which is a much easier thing to fix.

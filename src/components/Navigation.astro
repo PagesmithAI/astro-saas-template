@@ -1,0 +1,94 @@
+---
+import { NAV_CTA, NAV_LINKS } from '@/data/site';
+import Logo from '@/components/Logo.astro';
+---
+
+<header id="navbar" class="sticky top-0 z-50 border-b border-transparent transition-colors duration-200">
+  <div class="wrap flex h-[var(--nav-height)] items-center justify-between gap-6">
+    <Logo />
+
+    <nav class="hidden md:flex items-center gap-1" aria-label="Main">
+      {NAV_LINKS.map(({ label, href }) => <a href={href} class="nav-link">{label}</a>)}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href={NAV_CTA.href} class="btn btn-primary hidden md:inline-flex !h-9 !px-4 !text-[14px]">{NAV_CTA.label}</a>
+      <button
+        id="mobile-menu-button"
+        type="button"
+        class="md:hidden -mr-2 p-2 text-[var(--text-muted)] hover:text-[var(--text)]"
+        aria-label="Toggle menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-width="1.6" d="M4 8h16M4 16h16" />
+        </svg>
+        <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-width="1.6" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="hidden md:hidden border-t border-[var(--border)] bg-[var(--background)]">
+    <nav class="wrap flex flex-col py-3" aria-label="Mobile">
+      {NAV_LINKS.map(({ label, href }) => <a href={href} class="mobile-link">{label}</a>)}
+      <a href={NAV_CTA.href} class="btn btn-primary mt-3 mb-2 w-full">{NAV_CTA.label}</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav-link {
+    padding: 6px 12px;
+    font-size: 14px;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-radius: 6px;
+    transition: color 150ms ease;
+  }
+  .nav-link:hover { color: var(--text); }
+  .mobile-link {
+    padding: 12px 0;
+    font-size: 16px;
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+  }
+  #navbar.scrolled,
+  #navbar.open {
+    background: rgba(8, 9, 10, 0.86);
+    border-bottom-color: var(--border);
+    backdrop-filter: saturate(140%) blur(12px);
+    -webkit-backdrop-filter: saturate(140%) blur(12px);
+  }
+</style>
+
+<script>
+  const navbar = document.querySelector<HTMLElement>('#navbar')!;
+  const button = document.querySelector<HTMLButtonElement>('#mobile-menu-button')!;
+  const menu = document.querySelector<HTMLElement>('#mobile-menu')!;
+  const iconOpen = document.querySelector('#menu-icon-open')!;
+  const iconClose = document.querySelector('#menu-icon-close')!;
+
+  const onScroll = () => navbar.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+  const setOpen = (open: boolean) => {
+    menu.classList.toggle('hidden', !open);
+    navbar.classList.toggle('open', open);
+    iconOpen.classList.toggle('hidden', open);
+    iconClose.classList.toggle('hidden', !open);
+    button.setAttribute('aria-expanded', String(open));
+  };
+  button.addEventListener('click', () => setOpen(!isOpen()));
+  menu.addEventListener('click', (e) => (e.target as Element).closest('a') && setOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !isOpen()) return;
+    setOpen(false);
+    button.focus();
+  });
+</script>

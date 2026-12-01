@@ -1,0 +1,52 @@
+---
+title: 'Queues are generally available'
+description: 'Move slow work out of the request, with retries and a dead letter queue that need no setup.'
+pubDate: 2026-11-18
+author: 'Priya Subramaniam'
+category: 'Product'
+tags: ['queues', 'release']
+featured: true
+---
+
+Queues are out of beta and available on every plan. A handler can now accept a request, hand the slow part to a queue and answer straight away.
+
+## Publish a message
+
+Import the queue you want and send it a value. Messages are stored in the region that received the request.
+
+```ts
+import { queue } from 'acme:queues';
+
+export default {
+  async fetch(request: Request) {
+    const order = await request.json();
+    await queue('receipts').send({ orderId: order.id });
+    return Response.json({ accepted: true }, { status: 202 });
+  },
+};
+```
+
+## Consume it
+
+A consumer receives messages in batches. Returning normally acknowledges the whole batch, and throwing puts it back.
+
+```ts
+export default {
+  async queue(batch) {
+    for (const message of batch.messages) {
+      await sendReceipt(message.body.orderId);
+    }
+  },
+};
+```
+
+## What happens on failure
+
+| Attempt | Delay before it runs |
+| ------- | -------------------- |
+| 1       | None                 |
+| 2       | 10 seconds           |
+| 3       | 1 minute             |
+| 4       | 10 minutes           |
+
+After the fourth attempt a message moves to the dead letter queue, where you can read it, fix the consumer and send it again. Delivery is at least once, so consumers should be safe to run twice.

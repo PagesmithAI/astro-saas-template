@@ -1,0 +1,300 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
+@plugin "@tailwindcss/typography";
+
+:root {
+  --nav-height: 64px;
+
+  /* Graphite black, hairlines, one cool accent */
+  --background: #08090a;
+  --text: #ededef;
+  --text-muted: #8b8f98;
+  --text-faint: #7d818a;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --surface: #0e0f11;
+  --surface-2: #141518;
+
+  --primary: #8ccfd8;
+  --primary-hover: #b4e2e8;
+  --primary-soft: rgba(140, 207, 216, 0.12);
+  --primary-foreground: #08090a;
+  --warning: #d8ad5c;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+html {
+  scroll-padding-top: var(--nav-height);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+::selection {
+  background: rgba(140, 207, 216, 0.3);
+  color: #fff;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  hyphens: none;
+  min-width: 0;
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  color: var(--text);
+}
+
+p, li {
+  text-wrap: pretty;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-feature-settings: 'zero' 1;
+}
+
+@layer components {
+.wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+@media (min-width: 768px) {
+  .wrap { padding-inline: 32px; }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 40px;
+  padding-inline: 18px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: #ededef;
+  color: #08090a;
+}
+.btn-primary:hover { background: #fff; }
+.btn-ghost {
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+}
+.btn-ghost:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.03); }
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--primary);
+  letter-spacing: -0.005em;
+}
+}
+
+/* ─── Motion (driven by src/scripts/motion.ts) ─────────────────────── */
+/* Each step starts after --at, or in turn with --gap between steps, and takes --dur. */
+@keyframes rise { from { opacity: 0; translate: 0 16px; } }
+@keyframes left { from { opacity: 0; translate: -14px 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; scale: 0.8; } }
+@keyframes grow { from { scale: 0 1; } }
+@keyframes blur { from { opacity: 0; translate: 0 14px; filter: blur(8px); } }
+@keyframes word { from { opacity: 0.12; filter: blur(3px); } }
+@keyframes wipe { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% 0 -10% 0); } }
+@keyframes leave { from { opacity: 1; } to { opacity: 0; scale: 0.8; } }
+@keyframes work {
+  0% { scale: 1; background: var(--warning); }
+  40% { scale: 1.9; background: var(--warning); }
+  80% { scale: 1; background: var(--warning); }
+  100% { scale: 1; }
+}
+@keyframes pulse-dot { 50% { opacity: 0.25; } }
+
+[data-step='leave'] { opacity: 0; }
+[data-step='word'] { display: inline-block; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .is-waiting:not([data-animate='group'], [data-animate='words']),
+  .is-waiting [data-step] { opacity: 0; }
+
+  .is-playing { animation: rise 620ms var(--ease) var(--delay, 0ms) backwards; }
+  .is-playing[data-animate='blur'] { animation-name: blur; }
+  .is-playing[data-animate='group'],
+  .is-playing[data-animate='words'] { animation: none; }
+
+  .is-playing [data-step] {
+    animation: rise var(--dur, 600ms) var(--ease) var(--at, calc(var(--step, 0) * var(--gap, 110ms))) backwards;
+  }
+  [data-animate='words'] { --gap: 45ms; }
+  .is-playing [data-step='left'] { animation-name: left; }
+  .is-playing [data-step='fade'] { animation-name: fade; }
+  .is-playing [data-step='pop'] { animation-name: pop; }
+  .is-playing [data-step='word'] { animation-name: word; }
+  .is-playing [data-step='work'] { animation: work 450ms linear var(--at) backwards; }
+  .is-playing [data-step='grow'] { animation-name: grow; animation-timing-function: linear; }
+  .is-playing [data-step='leave'] { animation: leave 300ms var(--ease) var(--at) both; }
+  .is-playing [data-step='wipe'] { animation: wipe var(--dur, 1100ms) ease-in-out var(--at) backwards; }
+  .is-playing [data-step='type'] { animation: wipe 900ms steps(var(--chars)) var(--at) backwards; }
+  .is-waiting [data-step-lines] { opacity: 0; }
+  .is-playing [data-step-lines] .line {
+    display: inline-block;
+    animation: left 450ms var(--ease) calc(300ms + var(--step, 0) * 160ms) backwards;
+  }
+}
+
+/* The dashboard plays as the page loads. */
+@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  [data-load='wipe'] { animation: wipe var(--dur, 1800ms) ease-in-out var(--at) backwards; }
+  [data-load='left'] { animation: left var(--dur, 600ms) var(--ease) var(--at) backwards; }
+  [data-load='grow'] { animation: grow var(--dur, 600ms) var(--ease) var(--at) backwards; }
+  [data-load] .pill-building::before { animation: pulse-dot 800ms ease-in-out 1200ms 4; }
+}
+
+/* ─── Hero product panel ───────────────────────────────────────────── */
+.tilt-stage {
+  perspective: 1000px;
+  perspective-origin: 50% 100%;
+}
+.tilt {
+  position: relative;
+  transform-origin: 50% 0%;
+  transform: rotateX(var(--tilt, 0deg)) scale(var(--tilt-scale, 1));
+  will-change: transform;
+}
+.tilt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #08090a;
+  opacity: var(--shade, 0);
+  pointer-events: none;
+}
+/* The scrubbed scene starts from this pose; reduced motion keeps the panel flat. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .tilt {
+    --tilt: 24deg;
+    --tilt-scale: 0.9;
+    --shade: 0.4;
+  }
+}
+
+.panel {
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 40px 80px -30px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding-inline: 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.pill-ready { color: var(--primary); background: var(--primary-soft); }
+.pill-building { color: var(--warning); background: rgba(216, 173, 92, 0.12); }
+.pill-preview { color: var(--text-muted); background: rgba(255, 255, 255, 0.06); }
+
+/* Feature row UI details */
+.span-bar {
+  transform-origin: 0 50%;
+}
+
+/* Code */
+.code-block pre {
+  margin: 0;
+  padding: 20px;
+  overflow-x: auto;
+  background: transparent !important;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* ─── Blog typography ──────────────────────────────────────────────── */
+.prose {
+  --tw-prose-body: #b4b8bf;
+  --tw-prose-headings: #ededef;
+  --tw-prose-lead: #8b8f98;
+  --tw-prose-links: #8ccfd8;
+  --tw-prose-bold: #ededef;
+  --tw-prose-counters: #8b8f98;
+  --tw-prose-bullets: #4a4d54;
+  --tw-prose-hr: rgba(255, 255, 255, 0.08);
+  --tw-prose-quotes: #ededef;
+  --tw-prose-quote-borders: #8ccfd8;
+  --tw-prose-captions: #8b8f98;
+  --tw-prose-code: #ededef;
+  --tw-prose-pre-code: #ededef;
+  --tw-prose-pre-bg: #0e0f11;
+  --tw-prose-th-borders: rgba(255, 255, 255, 0.14);
+  --tw-prose-td-borders: rgba(255, 255, 255, 0.08);
+  font-size: 18px;
+  line-height: 1.75;
+}
+.prose :where(h2, h3) {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.prose :where(code):not(:where(pre *)) {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-weight: 400;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.prose :where(code):not(:where(pre *))::before,
+.prose :where(code):not(:where(pre *))::after {
+  content: none;
+}
+.prose :where(pre) {
+  font-family: var(--font-mono);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}

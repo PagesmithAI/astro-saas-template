@@ -1,0 +1,39 @@
+---
+import '@/styles/global.css';
+import Footer from '@/components/Footer.astro';
+import Navigation from '@/components/Navigation.astro';
+import SEOHead, { type Props as SEOProps } from '@/components/SEOHead.astro';
+
+type Props = SEOProps;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SEOHead {...Astro.props} />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <Navigation />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  main:focus { outline: none; }
+  .skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 100;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--background);
+    translate: 0 -200%;
+  }
+  .skip-link:focus { translate: none; }
+</style>

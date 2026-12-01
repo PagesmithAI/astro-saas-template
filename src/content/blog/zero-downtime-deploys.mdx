@@ -1,0 +1,39 @@
+---
+title: 'How we deploy to 38 regions without dropping a request'
+description: 'Warm the new build, move traffic, and keep the old build ready.'
+pubDate: 2026-10-29
+author: 'Kai Okafor'
+category: 'Architecture'
+tags: ['deployments', 'reliability']
+---
+
+A deploy should be boring. Ours follows the same three steps whether it changes one line or the whole application.
+
+## Warm the new build first
+
+Every deploy produces an immutable artifact named after the hash of its contents. We copy it to each region and start it there before it receives any traffic. A region reports ready only after the build has answered a health check.
+
+## Move traffic in steps
+
+Routing holds two pointers, one to the current build and one to the candidate. Moving traffic means changing the weight between them.
+
+```yaml
+steps:
+  - weight: 5
+    observe: 30s
+  - weight: 25
+    observe: 60s
+  - weight: 100
+rollback:
+  error_rate_above: 0.1%
+```
+
+If errors rise above the limit during a step, the weight returns to zero. The current build never stopped running, so there is nothing to restart.
+
+## Drain the old build
+
+Requests that started on the old build finish on it. Once the last one is done, the build stays on disk for 30 days so a rollback can skip the upload.
+
+## Database changes
+
+Traffic runs on both builds for a while, so the schema has to work with both. We split each change in two: one deploy adds the new column and writes to both, and a later deploy removes the old one.

@@ -1,0 +1,49 @@
+---
+import { blogSection } from '@/data/home';
+import { formatDate, getPosts } from '@/lib/blog';
+
+const posts = (await getPosts()).slice(0, 3);
+---
+
+<section id="blog" class="border-t border-[var(--border)] py-24 md:py-32">
+  <div class="wrap">
+    <div class="flex items-end justify-between gap-6">
+      <h2 data-animate="blur" class="text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.1]">{blogSection.title}</h2>
+      <a href="/blog/" class="shrink-0 text-[15px] text-[var(--text-muted)] no-underline transition-colors hover:text-[var(--text)]">{blogSection.link} →</a>
+    </div>
+
+    <ul data-animate="group" class="mt-10 border-t border-[var(--border)] md:mt-12">
+      {posts.map(({ id, data }) => (
+        <li data-step class="border-b border-[var(--border)]">
+          <a href={`/blog/${id}/`} class="post-row">
+            <time datetime={data.pubDate.toISOString()} class="mono text-[13px] text-[var(--text-faint)]">{formatDate(data.pubDate)}</time>
+            <span>
+              <span class="post-title block text-[19px] font-medium tracking-[-0.02em] transition-colors md:text-[21px]">{data.title}</span>
+              <span class="mt-1.5 block text-[15px] leading-relaxed text-[var(--text-muted)]">{data.description}</span>
+            </span>
+            <span class="hidden text-[14px] text-[var(--text-muted)] md:block md:text-right">{data.category}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .post-row {
+    display: grid;
+    gap: 8px;
+    padding: 28px 0;
+    text-decoration: none;
+  }
+  @media (min-width: 768px) {
+    .post-row {
+      grid-template-columns: 9rem minmax(0, 1fr) 9rem;
+      gap: 32px;
+      align-items: baseline;
+    }
+  }
+  .post-row:hover .post-title {
+    color: var(--primary);
+  }
+</style>

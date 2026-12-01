@@ -1,0 +1,127 @@
+---
+import { features } from '@/data/home';
+import { linePath } from '@/lib/chart';
+
+const { deployments, routing, traces } = features;
+const size = { width: 520, height: 200 };
+
+// Timings of the card sequences, in milliseconds.
+const ROW = 450;
+const deployDone = 300 + deployments.card.steps.length * ROW;
+const TRACE = 2000;
+---
+
+<section id="product" class="border-t border-[var(--border)] py-24 md:py-36">
+  <div class="wrap">
+    <div class="max-w-3xl">
+      <h2 data-animate="blur" class="text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.06]">{features.title}</h2>
+      <p data-animate class="mt-5 max-w-[36rem] text-[17px] leading-relaxed text-[var(--text-muted)] md:text-[19px]">{features.text}</p>
+    </div>
+
+    <div id="deployments" class="mt-20 grid items-center gap-10 md:mt-28 lg:grid-cols-12 lg:gap-16">
+      <div data-animate class="lg:col-span-5">
+        <p class="label">{deployments.label}</p>
+        <h3 class="mt-3 text-[clamp(1.6rem,2.6vw,2.15rem)] leading-[1.15]">{deployments.title}</h3>
+        <p class="mt-4 text-[17px] leading-relaxed text-[var(--text-muted)]">{deployments.text}</p>
+        <ul class="mt-6 space-y-2.5 text-[15px] text-[var(--text)]">
+          {deployments.points.map((point, i) => (
+            <li data-step="left" style={`--at: ${350 + i * 140}ms`} class="flex gap-3"><span class="mt-[11px] h-px w-3 shrink-0 bg-[var(--primary)]" aria-hidden="true"></span>{point}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="min-w-0 lg:col-span-7">
+        <div data-animate="scene" class="panel">
+          <div class="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-3.5">
+            <p class="text-[13.5px]"><span class="text-[var(--text-muted)]">Deployment</span> <span class="mono">{deployments.card.id}</span></p>
+            <span class="grid justify-items-end *:[grid-area:1/1]">
+              <span data-step="leave" style={`--at: ${deployDone}ms`} class="pill pill-building" aria-hidden="true">Building</span>
+              <span data-step="pop" style={`--at: ${deployDone}ms`} class="pill pill-ready">{deployments.card.status}</span>
+            </span>
+          </div>
+          <ul class="px-5 py-3">
+            {deployments.card.steps.map(({ label, time }, i) => (
+              <li data-step="left" style={`--at: ${300 + i * ROW}ms`} class="flex items-center justify-between gap-4 py-2.5 text-[14px]">
+                <span class="flex items-center gap-3"><span data-step="work" style={`--at: ${300 + i * ROW}ms`} class="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--primary)]" aria-hidden="true"></span>{label}</span>
+                <span data-step="fade" style={`--at: ${300 + (i + 0.85) * ROW}ms`} class="mono shrink-0 text-[12.5px] text-[var(--text-faint)]">{time}</span>
+              </li>
+            ))}
+          </ul>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-5 py-3.5">
+            <span data-step="fade" style={`--at: ${deployDone + 200}ms`} class="mono truncate text-[12.5px] text-[var(--text-muted)]">{deployments.card.url}</span>
+            <span class="text-[12.5px] text-[var(--text-faint)]">Preview</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="routing" class="mt-24 grid items-center gap-10 md:mt-36 lg:grid-cols-12 lg:gap-16">
+      <div data-animate class="lg:order-2 lg:col-span-5 lg:col-start-8">
+        <p class="label">{routing.label}</p>
+        <h3 class="mt-3 text-[clamp(1.6rem,2.6vw,2.15rem)] leading-[1.15]">{routing.title}</h3>
+        <p class="mt-4 text-[17px] leading-relaxed text-[var(--text-muted)]">{routing.text}</p>
+      </div>
+
+      <div class="min-w-0 lg:order-1 lg:col-span-7">
+        <div data-animate="scene" class="panel p-5 md:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p class="text-[13.5px] text-[var(--text-muted)]">{routing.card.title}</p>
+              <p class="mt-1 text-[13.5px] text-[var(--text-faint)]">{routing.card.note}</p>
+            </div>
+            <div class="flex gap-6 text-[13px]">
+              <span data-step="fade" style="--at: 200ms" class="flex items-center gap-2 text-[var(--text-muted)]"><span class="h-px w-4 border-t border-dashed border-white/40" aria-hidden="true"></span>{routing.card.before.label}</span>
+              <span data-step="fade" style="--at: 1300ms" class="flex items-center gap-2"><span class="h-0.5 w-4 rounded bg-[var(--primary)]" aria-hidden="true"></span>{routing.card.after.label}</span>
+            </div>
+          </div>
+          <svg viewBox="0 0 520 200" class="mt-6 block h-auto w-full" aria-hidden="true">
+            <g stroke="rgba(255,255,255,0.06)">
+              <line x1="0" y1="50" x2="520" y2="50" vector-effect="non-scaling-stroke" />
+              <line x1="0" y1="100" x2="520" y2="100" vector-effect="non-scaling-stroke" />
+              <line x1="0" y1="150" x2="520" y2="150" vector-effect="non-scaling-stroke" />
+            </g>
+            <path data-step="wipe" style="--at: 250ms" d={linePath(routing.card.before.values, size)} fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.25" stroke-dasharray="3 4" />
+            <path data-step="wipe" style="--at: 1300ms; --dur: 1400ms" fill="none" d={linePath(routing.card.after.values, size)} stroke="#8ccfd8" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+          <div class="mono mt-2 flex justify-between text-[11px] text-[var(--text-faint)]">
+            {routing.card.axis.map((label) => <span>{label}</span>)}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="traces" class="mt-24 grid items-center gap-10 md:mt-36 lg:grid-cols-12 lg:gap-16">
+      <div data-animate class="lg:col-span-5">
+        <p class="label">{traces.label}</p>
+        <h3 class="mt-3 text-[clamp(1.6rem,2.6vw,2.15rem)] leading-[1.15]">{traces.title}</h3>
+        <p class="mt-4 text-[17px] leading-relaxed text-[var(--text-muted)]">{traces.text}</p>
+      </div>
+
+      <div class="min-w-0 lg:col-span-7">
+        <div data-animate="scene" class="panel">
+          <div class="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-3.5">
+            <p class="text-[13.5px]"><span class="mono">{traces.card.request}</span> <span class="text-[var(--text-faint)]">· {traces.card.region}</span></p>
+            <p data-count style={`--at: 300ms; --dur: ${TRACE}ms`} class="mono text-[12.5px] text-[var(--text-muted)]">{traces.card.total}</p>
+          </div>
+          <ul class="space-y-3.5 px-5 py-5">
+            {traces.card.spans.map(({ name, start, width, highlight }) => (
+              <li class="grid grid-cols-[8.5rem_1fr] items-center gap-4 text-[13px] md:grid-cols-[10rem_1fr]">
+                <span data-step="fade" style={`--at: ${300 + (start / 100) * TRACE}ms`} class:list={['mono truncate', highlight ? 'text-[var(--text)]' : 'text-[var(--text-muted)]']}>{name}</span>
+                <span class="relative block h-5">
+                  <span
+                    data-step="grow"
+                    class:list={['span-bar absolute inset-y-0 rounded-[4px]', highlight ? 'bg-[var(--primary)]/80' : 'bg-white/25']}
+                    style={`left: ${start}%; width: ${width}%; --at: ${300 + (start / 100) * TRACE}ms; --dur: ${(width / 100) * TRACE}ms`}
+                  ></span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div class="border-t border-[var(--border)] px-5 py-3.5">
+            <p data-step="left" style={`--at: ${400 + TRACE}ms`} class="mono text-[12.5px] text-[var(--text-muted)]"><span class="text-[var(--text-faint)]">log</span> {traces.card.log}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

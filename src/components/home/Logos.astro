@@ -1,0 +1,18 @@
+---
+import { logos } from '@/data/home';
+---
+
+<section aria-label="Customers" class="pt-24 pb-20 md:pt-32 md:pb-24">
+  <div class="wrap">
+    <p class="text-center text-[15px] text-[var(--text-muted)]">{logos.text}</p>
+    <ul data-animate="group" class="mx-auto mt-10 grid max-w-5xl grid-cols-2 items-center gap-x-6 gap-y-8 text-[var(--text-muted)] sm:grid-cols-3 lg:grid-cols-6">
+      {logos.items.map(({ name, class: className, mark }) => (
+        <li data-step class="flex items-center justify-center gap-2">
+          {mark === 'ring' && <span class="h-3.5 w-3.5 rounded-full border-[3px] border-current" aria-hidden="true"></span>}
+          {mark === 'diamond' && <span class="h-3 w-3 rotate-45 bg-current" aria-hidden="true"></span>}
+          <span class={className}>{name}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,35 @@
+---
+import { dashboard, hero } from '@/data/home';
+import Dashboard from './Dashboard.astro';
+---
+
+<section data-hero class="relative overflow-hidden pt-16 md:pt-24">
+  <div class="wrap text-center">
+    <a
+      href={hero.badge.href}
+      class="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] py-1 pl-1 pr-3 text-[13px] text-[var(--text-muted)] no-underline transition-colors hover:text-[var(--text)]"
+    >
+      <span class="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 font-medium text-[var(--primary)]">{hero.badge.label}</span>
+      <span>{hero.badge.text}</span>
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </a>
+
+    <h1 class="mx-auto mt-7 text-[clamp(2.6rem,7vw,5.25rem)] leading-[1.02] tracking-[-0.045em]">
+      {hero.title.map((line, i) => <Fragment>{i > 0 && <br />}{line}{' '}</Fragment>)}
+    </h1>
+    <p class="mx-auto mt-6 max-w-[34rem] text-[17px] leading-relaxed text-[var(--text-muted)] md:text-[19px]">{hero.text}</p>
+
+    <div class="mx-auto mt-9 flex max-w-[22rem] flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
+      <a href={hero.primary.href} class="btn btn-primary">{hero.primary.label}</a>
+      <a href={hero.secondary.href} class="btn btn-ghost">{hero.secondary.label}</a>
+    </div>
+  </div>
+
+  <div class="wrap mt-14 md:mt-20">
+    <div class="tilt-stage">
+      <div data-hero-panel class="tilt panel text-left" role="img" aria-label={dashboard.label}>
+        <Dashboard />
+      </div>
+    </div>
+  </div>
+</section>
