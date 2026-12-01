@@ -4,7 +4,9 @@ A dark landing page and blog for developer tools, API platforms and other SaaS p
 
 ![The home page: a headline above a product dashboard drawn in HTML](.github/assets/screenshot.png)
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/PagesmithAI/astro-saas-platform)
+[![Edit in Pagesmith](.github/assets/edit-in-pagesmith.svg)](https://pagesmith.ai/templates/saas/vertex-saas-platform/?ref=astro-saas-platform)
+
+Change this design by chatting, with nothing to install. Or clone it and edit the code yourself.
 
 ## What you get
 
@@ -90,9 +92,13 @@ Any static host can serve `dist/`. For Cloudflare Workers, `wrangler.jsonc` is r
 npx wrangler deploy
 ```
 
+Or copy the repository and deploy it in one step:
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/PagesmithAI/astro-saas-platform)
+
 ## Edit it with AI
 
-This template is made by [Pagesmith](https://pagesmith.ai/?ref=astro-saas-platform), an AI website builder that works on Astro projects. To change this design by chatting instead of editing code, [start from it in Pagesmith](https://pagesmith.ai/templates/saas/vertex-saas-platform/?ref=astro-saas-platform).
+[Pagesmith](https://pagesmith.ai/?ref=astro-saas-platform) is an AI website builder that works on Astro projects, and it made this template. [Start from this design in Pagesmith](https://pagesmith.ai/templates/saas/vertex-saas-platform/?ref=astro-saas-platform) to change it by chatting and publish it without setting up hosting. The Pagesmith version has the same design under the name Vertex, with its own sample content.
 
 ## License
 
